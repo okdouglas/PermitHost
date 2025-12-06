@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PermitLogic - CRM Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e90ff 0%, #1873cc 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .nav-tabs {
+            background: white;
+            border-bottom: 2px solid #e5e7eb;
+            padding: 0 30px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover {
+            color: #1e90ff;
+            background: #f9fafb;
+        }
+
+        .nav-tab.active {
+            color: #1e90ff;
+            border-bottom-color: #1e90ff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1e90ff;
+        }
+
+        .stat-card .subtitle {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 5px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #1e90ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1873cc;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9fafb;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+            cursor: pointer;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-hot {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .badge-warm {
+            background: #fed7aa;
+            color: #ea580c;
+        }
+
+        .badge-cold {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .badge-new {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .badge-working {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-qualified {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .badge-converted {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge-disqualified {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload-area:hover {
+            border-color: #1e90ff;
+            background: #f0f9ff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .pipeline {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .pipeline-stage {
+            flex: 1;
+            min-width: 280px;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .pipeline-stage-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .deal-card {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .deal-card:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .deal-card-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .deal-card-company {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .deal-card-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .activity-item {
+            padding: 15px;
+            border-left: 3px solid #1e90ff;
+            margin-bottom: 10px;
+            background: #f9fafb;
+            border-radius: 4px;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .activity-type {
+            font-weight: 600;
+            color: #1e90ff;
+            text-transform: capitalize;
+        }
+
+        .activity-date {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .activity-description {
+            font-size: 14px;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 PermitLogic</h1>
+        <p>Enterprise CRM for Permit Intelligence</p>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="nav-tab" onclick="switchTab('leads')">Leads</button>
+        <button class="nav-tab" onclick="switchTab('companies')">Companies</button>
+        <button class="nav-tab" onclick="switchTab('deals')">Deals</button>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboard" class="view active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Total Leads</div>
+                    <div class="value" id="stat-total-leads">0</div>
+                    <div class="subtitle">From permit data</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">New This Week</div>
+                    <div class="value" id="stat-weekly-leads">0</div>
+                    <div class="subtitle">Recent permits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Hot Leads</div>
+                    <div class="value" id="stat-hot-leads">0</div>
+                    <div class="subtitle">High priority</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Avg Permit Value</div>
+                    <div class="value" id="stat-avg-value">$0</div>
+                    <div class="subtitle">Per operator</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>📁 Data Import</h2>
+                </div>
+                <div class="file-upload-area" onclick="document.getElementById('csv-upload').click()">
+                    <p style="font-size: 16px; margin-bottom: 10px;">📊 Upload CSV Files</p>
+                    <p style="font-size: 13px; color: #6b7280;">Click to upload Processed_Leads.csv or other permit data</p>
+                    <input type="file" id="csv-upload" accept=".csv" style="display: none;" onchange="handleFileUpload(event)">
+                </div>
+                <div id="import-status"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Recent Activity</h2>
+                </div>
+                <div id="recent-activities">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Upload CSV data to see activity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leads View -->
+        <div id="leads" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎯 Leads</h2>
+                    <button class="btn btn-primary" onclick="renderLeads()">🔄 Refresh</button>
+                </div>
+                
+                <div class="filter-bar">
+                    <select id="lead-score-filter" onchange="renderLeads()">
+                        <option value="">All Scores</option>
+                        <option value="hot">Hot</option>
+                        <option value="warm">Warm</option>
+                        <option value="cold">Cold</option>
+                    </select>
+                    <input type="text" id="lead-search" placeholder="Search operators..." style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; flex: 1;" onkeyup="renderLeads()">
+                </div>
+
+                <table id="leads-table">
+                    <thead>
+                        <tr>
+                            <th>Operator</th>
+                            <th>Score</th>
+                            <th>Permit Count</th>
+                            <th>Total Value</th>
+                            <th>Last Permit</th>
+                            <th>Recent Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="6">
+                                <div class="loading">Upload CSV to load lead data</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Companies View -->
+        <div id="companies" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🏢 Companies</h2>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" id="company-search" placeholder="Search companies..." onkeyup="renderCompanies()">
+                </div>
+
+                <table id="companies-table">
+                    <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Total Permits</th>
+                            <th>Total Value</th>
+                            <th>Last Activity</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5">
+                                <div class="loading">Upload CSV to load company data</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Deals View -->
+        <div id="deals" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>💼 Deal Pipeline</h2>
+                </div>
+                
+                <div class="pipeline">
+                    <div class="pipeline-stage">
+                        <div class="pipeline-stage-header">
+                            <span>New Leads</span>
+                            <span id="count-new">0</span>
+                        </div>
+                        <div id="stage-new">
+                            <p style="color: #9ca3af; font-size: 13px; text-align: center; padding: 20px;">No deals</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <div class="pipeline-stage-header">
+                            <span>Contacted</span>
+                            <span id="count-contacted">0</span>
+                        </div>
+                        <div id="stage-contacted">
+                            <p style="color: #9ca3af; font-size: 13px; text-align: center; padding: 20px;">No deals</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <div class="pipeline-stage-header">
+                            <span>Qualified</span>
+                            <span id="count-qualified">0</span>
+                        </div>
+                        <div id="stage-qualified">
+                            <p style="color: #9ca3af; font-size: 13px; text-align: center; padding: 20px;">No deals</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <div class="pipeline-stage-header">
+                            <span>Proposal</span>
+                            <span id="count-proposal">0</span>
+                        </div>
+                        <div id="stage-proposal">
+                            <p style="color: #9ca3af; font-size: 13px; text-align: center; padding: 20px;">No deals</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <div class="pipeline-stage-header">
+                            <span>Closed Won</span>
+                            <span id="count-won">0</span>
+                        </div>
+                        <div id="stage-won">
+                            <p style="color: #9ca3af; font-size: 13px; text-align: center; padding: 20px;">No deals</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let leadsData = [];
+        let companiesData = [];
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Handle file upload
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusDiv = document.getElementById('import-status');
+            statusDiv.innerHTML = '<div class="loading">Processing CSV file...</div>';
+
+            try {
+                const text = await file.text();
+                const rows = text.split('\n').filter(row => row.trim());
+                const headers = rows[0].split(',').map(h => h.trim());
+                
+                leadsData = [];
+                
+                for (let i = 1; i < rows.length; i++) {
+                    const values = rows[i].split(',').map(v => v.trim());
+                    if (values.length < headers.length) continue;
+                    
+                    const row = {};
+                    headers.forEach((header, idx) => {
+                        row[header] = values[idx];
+                    });
+                    
+                    leadsData.push(row);
+                }
+
+                // Process companies from leads
+                const companyMap = new Map();
+                leadsData.forEach(lead => {
+                    const operator = lead['Operator Name'] || lead['operator_name'] || '';
+                    if (!operator) return;
+                    
+                    if (!companyMap.has(operator)) {
+                        companyMap.set(operator, {
+                            name: operator,
+                            permits: [],
+                            totalValue: 0
+                        });
+                    }
+                    
+                    const company = companyMap.get(operator);
+                    company.permits.push(lead);
+                    
+                    const value = parseFloat(lead['Estimated Job Value'] || lead['estimated_value'] || 0);
+                    company.totalValue += value;
+                });
+
+                companiesData = Array.from(companyMap.values());
+
+                statusDiv.innerHTML = `<div class="activity-item">
+                    <div class="activity-header">
+                        <span class="activity-type">✓ Import Complete</span>
+                        <span class="activity-date">${new Date().toLocaleString()}</span>
+                    </div>
+                    <div class="activity-description">Loaded ${leadsData.length} permits from ${companiesData.length} operators</div>
+                </div>`;
+
+                updateDashboard();
+                renderLeads();
+                renderCompanies();
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div style="color: #dc2626; padding: 15px;">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Update dashboard stats
+        function updateDashboard() {
+            document.getElementById('stat-total-leads').textContent = leadsData.length;
+            
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const weeklyLeads = leadsData.filter(lead => {
+                const date = new Date(lead['Permit Date'] || lead['permit_date'] || '');
+                return date >= oneWeekAgo;
+            });
+            document.getElementById('stat-weekly-leads').textContent = weeklyLeads.length;
+
+            const hotLeads = companiesData.filter(c => c.permits.length >= 5);
+            document.getElementById('stat-hot-leads').textContent = hotLeads.length;
+
+            const avgValue = companiesData.length > 0 
+                ? companiesData.reduce((sum, c) => sum + c.totalValue, 0) / companiesData.length 
+                : 0;
+            document.getElementById('stat-avg-value').textContent = '$' + Math.round(avgValue).toLocaleString();
+
+            // Update recent activities
+            const activities = leadsData.slice(-5).reverse().map(lead => `
+                <div class="activity-item">
+                    <div class="activity-header">
+                        <span class="activity-type">New Permit</span>
+                        <span class="activity-date">${lead['Permit Date'] || lead['permit_date'] || 'N/A'}</span>
+                    </div>
+                    <div class="activity-description">
+                        <strong>${lead['Operator Name'] || lead['operator_name']}</strong> - 
+                        ${lead['Permit Type'] || lead['permit_type'] || 'Permit'} - 
+                        $${parseFloat(lead['Estimated Job Value'] || lead['estimated_value'] || 0).toLocaleString()}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('recent-activities').innerHTML = activities || '<div class="empty-state"><div class="empty-state-icon">📋</div><p>No recent activity</p></div>';
+        }
+
+        // Render leads table
+        function renderLeads() {
+            const tbody = document.querySelector('#leads-table tbody');
+            const scoreFilter = document.getElementById('lead-score-filter').value;
+            const searchTerm = document.getElementById('lead-search').value.toLowerCase();
+
+            let grouped = companiesData.map(company => {
+                const permitCount = company.permits.length;
+                const score = permitCount >= 5 ? 'hot' : permitCount >= 3 ? 'warm' : 'cold';
+                const lastPermit = company.permits.reduce((latest, p) => {
+                    const date = new Date(p['Permit Date'] || p['permit_date'] || '');
+                    return date > latest ? date : latest;
+                }, new Date(0));
+
+                return {
+                    name: company.name,
+                    score,
+                    permitCount,
+                    totalValue: company.totalValue,
+                    lastPermit: lastPermit.toISOString().split('T')[0],
+                    recentActivity: company.permits.slice(-3).map(p => p['Permit Type'] || p['permit_type']).join(', ')
+                };
+            });
+
+            // Apply filters
+            if (scoreFilter) {
+                grouped = grouped.filter(g => g.score === scoreFilter);
+            }
+            if (searchTerm) {
+                grouped = grouped.filter(g => g.name.toLowerCase().includes(searchTerm));
+            }
+
+            if (grouped.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">🎯</div><p>No leads found</p></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = grouped.map(lead => `
+                <tr>
+                    <td><strong>${lead.name}</strong></td>
+                    <td><span class="badge badge-${lead.score}">${lead.score}</span></td>
+                    <td>${lead.permitCount}</td>
+                    <td>$${Math.round(lead.totalValue).toLocaleString()}</td>
+                    <td>${lead.lastPermit}</td>
+                    <td style="font-size: 12px; color: #6b7280;">${lead.recentActivity}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Render companies table
+        function renderCompanies() {
+            const tbody = document.querySelector('#companies-table tbody');
+            const searchTerm = document.getElementById('company-search').value.toLowerCase();
+
+            let filtered = companiesData;
+            if (searchTerm) {
+                filtered = filtered.filter(c => c.name.toLowerCase().includes(searchTerm));
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">🏢</div><p>No companies found</p></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(company => {
+                const lastPermit = company.permits.reduce((latest, p) => {
+                    const date = new Date(p['Permit Date'] || p['permit_date'] || '');
+                    return date > latest ? date : latest;
+                }, new Date(0));
+                const score = company.permits.length >= 5 ? 'hot' : company.permits.length >= 3 ? 'warm' : 'cold';
+
+                return `
+                    <tr>
+                        <td><strong>${company.name}</strong></td>
+                        <td>${company.permits.length}</td>
+                        <td>$${Math.round(company.totalValue).toLocaleString()}</td>
+                        <td>${lastPermit.toISOString().split('T')[0]}</td>
+                        <td><span class="badge badge-${score}">${score}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
